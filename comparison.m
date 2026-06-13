@@ -1,4 +1,4 @@
-%% 对比实验：有精英 vs 无精英（各运行20次）
+%% 对比实验：有精英策略 vs 无精英策略
 clear; clc;
 
 % 问题数据
@@ -15,10 +15,8 @@ num_runs = 20;
 results_with_elite = zeros(num_runs, 1);
 results_without_elite = zeros(num_runs, 1);
 
-fprintf('========== 对比实验开始 ==========\n');
-
 %% 有精英策略
-fprintf('\n1. 运行有精英策略的GA...\n');
+fprintf('\n1. 有精英策略\n');
 for run = 1:num_runs
     rng('shuffle');
     population = [0+50*rand(N,1), 0+30*rand(N,1)];
@@ -75,11 +73,11 @@ for run = 1:num_runs
         prev_best = fitness(1);
     end
     results_with_elite(run) = -fitness(1);
-    fprintf('  有精英 第%d次: %.4f\n', run, results_with_elite(run));
+    fprintf('第%d次: %.4f\n', run, results_with_elite(run));
 end
 
 %% 无精英策略
-fprintf('\n2. 运行无精英策略的GA...\n');
+fprintf('\n2. 无精英策略\n');
 for run = 1:num_runs
     rng('shuffle');
     population = [0+50*rand(N,1), 0+30*rand(N,1)];
@@ -130,22 +128,39 @@ for run = 1:num_runs
         prev_best = fitness(1);
     end
     results_without_elite(run) = -fitness(1);
-    fprintf('无精英 第%d次: %.4f\n', run, results_without_elite(run));
+    fprintf('第%d次: %.4f\n', run, results_without_elite(run));
 end
 
-%% 输出对比结果
-fprintf('\n========== 对比结果汇总 ==========\n');
+
+%% 输出对比结果表格
+fprintf('\n对比结果汇总\n');
 fprintf('指标\t\t有精英策略\t无精英策略\n');
 fprintf('最优值\t\t%.4f\t\t%.4f\n', min(results_with_elite), min(results_without_elite));
 fprintf('平均值\t\t%.4f\t\t%.4f\n', mean(results_with_elite), mean(results_without_elite));
 fprintf('标准差\t\t%.4f\t\t%.4f\n', std(results_with_elite), std(results_without_elite));
 
-% 绘制对比图
+%% 保存对比表格
+ComparisonTable = table(...
+    [min(results_with_elite); mean(results_with_elite); std(results_with_elite)], ...
+    [min(results_without_elite); mean(results_without_elite); std(results_without_elite)], ...
+    'RowNames', {'最优值', '平均值', '标准差'}, ...
+    'VariableNames', {'有精英策略', '无精英策略'});
+
+disp(ComparisonTable);
+
+if ~exist('GA_Results', 'dir')
+    mkdir('GA_Results');
+end
+writetable(ComparisonTable, 'GA_Results/对比结果表格.csv', 'WriteRowNames', true);
+fprintf('\n对比表格已保存到 GA_Results/对比结果表格.csv\n');
+
+%% 绘制简单的柱状图对比
 figure;
-subplot(1,2,1);
-boxplot([results_with_elite, results_without_elite], {'有精英', '无精英'});
-ylabel('目标函数值'); title('精英策略对比箱线图'); grid on;
-subplot(1,2,2);
 bar([mean(results_with_elite), mean(results_without_elite)]);
-set(gca, 'XTickLabel', {'有精英', '无精英'});
-ylabel('平均值'); title('平均值对比'); grid on;
+set(gca, 'XTickLabel', {'有精英策略', '无精英策略'});
+ylabel('目标函数值（平均值）');
+title('精英策略效果对比');
+grid on;
+
+% 保存柱状图
+saveas(gcf, 'GA_Results/对比柱状图.png');
