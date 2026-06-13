@@ -1,12 +1,12 @@
-%% 校园快递驿站选址优化 - 连续遗传算法（完整单文件版）
+%% 校园快递驿站选址优化 - 连续遗传算法
 % 决策变量: (x, y) 驿站坐标
 % 目标: 最小化加权距离和
-% 包含精英保留策略 + 20次独立运行 + 绘图
+% 精英保留策略 + 20次独立运行 + 绘图
 
 clear; clc; close all;
 tic;
 
-%% ==================== 问题数据 ====================
+%% 问题数据
 points = [5, 12, 120;
           10, 25, 180;
           15, 8, 100;
@@ -26,7 +26,7 @@ w_i = points(:, 3);
 x_min = 0; x_max = 50;
 y_min = 0; y_max = 30;
 
-%% ==================== 算法参数 ====================
+%% 算法参数
 N = 100;        % 种群规模
 E = 10;         % 精英个数
 k_tour = 2;     % 锦标赛规模
@@ -38,16 +38,16 @@ epsilon = 0.001;        % 改进阈值
 max_gen = 1000;         % 最大迭代次数
 num_runs = 20;          % 独立运行次数
 
-%% ==================== 主循环 ====================
+%% 主循环
 best_solutions = zeros(num_runs, 2);
 best_obj_vals = zeros(num_runs, 1);
 all_convergence = cell(num_runs, 1);
 
 for run = 1:num_runs
-    fprintf('正在进行第 %d/%d 次运行...\n', run, num_runs);
+    fprintf('第 %d/%d 次运行...\n', run, num_runs);
     rng('shuffle');
     
-    % ---------- 1. 初始化 ----------
+    %  1. 初始化 
     population = [x_min + (x_max - x_min) * rand(N, 1), ...
                   y_min + (y_max - y_min) * rand(N, 1)];
     
@@ -63,7 +63,7 @@ for run = 1:num_runs
     stagnation = 0;
     prev_best = -inf;
     
-    % ---------- 2. 进化循环 ----------
+    %  2. 进化循环 
     for gen = 1:max_gen
         % 精英保存
         [sorted_fit, idx] = sort(fitness, 'descend');
@@ -151,8 +151,8 @@ for run = 1:num_runs
     all_convergence{run} = struct('best', -best_history, 'avg', -avg_history);
 end
 
-%% ==================== 结果统计 ====================
-fprintf('\n========== 20次运行结果统计 ==========\n');
+%% 结果统计
+fprintf('\n20次运行结果统计\n');
 fprintf('最优目标函数值: %.4f\n', min(best_obj_vals));
 fprintf('平均目标函数值: %.4f\n', mean(best_obj_vals));
 fprintf('标准差: %.4f\n', std(best_obj_vals));
@@ -165,7 +165,7 @@ for i = 1:num_runs
     fprintf('%d\t%.4f\t%.4f\t%.4f\n', i, best_solutions(i,1), best_solutions(i,2), best_obj_vals(i));
 end
 
-%% ==================== 绘图 ====================
+%% 绘图
 % 图1: 收敛曲线
 figure(1);
 conv = all_convergence{end};
@@ -186,10 +186,15 @@ xlabel('X坐标'); ylabel('Y坐标');
 title('最优驿站位置与需求点分布');
 legend('需求点', '最优驿站'); axis([0 50 0 30]); grid on;
 
-% 图3: 箱线图
-figure(3);
-boxplot(best_obj_vals);
-ylabel('目标函数值'); title('20次独立运行结果分布'); grid on;
+%% 保存
+if ~exist('GA_Results', 'dir')
+    mkdir('GA_Results');
+end
+saveas(figure(1), 'GA_Results/收敛曲线.png');
+saveas(figure(2), 'GA_Results/最优驿站位置.png');
+T = table((1:num_runs)', best_solutions(:,1), best_solutions(:,2), best_obj_vals, ...
+    'VariableNames', {'运行次数', 'X坐标', 'Y坐标', '目标值'});
+writetable(T, 'GA_Results/结果表格.csv');
 
 toc;
 fprintf('\n程序运行完成！\n');
