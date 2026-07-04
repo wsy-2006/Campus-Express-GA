@@ -194,7 +194,7 @@ saveas(figure(1), 'GA_Results/收敛曲线.png');
 saveas(figure(2), 'GA_Results/最优驿站位置.png');
 T = table((1:num_runs)', best_solutions(:,1), best_solutions(:,2), best_obj_vals, ...
     'VariableNames', {'运行次数', 'X坐标', 'Y坐标', '目标值'});
-writetable(T, 'GA_Results/结果表格.csv');
+writetable(T, 'GA_Results/20次运行结果.csv', 'Encoding', 'UTF-8');
 
 toc;
 fprintf('\n程序运行完成！\n');

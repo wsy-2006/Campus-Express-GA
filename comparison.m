@@ -151,7 +151,7 @@ disp(ComparisonTable);
 if ~exist('GA_Results', 'dir')
     mkdir('GA_Results');
 end
-writetable(ComparisonTable, 'GA_Results/对比结果表格.csv', 'WriteRowNames', true);
+writetable(ComparisonTable, 'GA_Results/有无精英策略对比结果.csv', 'WriteRowNames', true, 'Encoding', 'UTF-8');
 fprintf('\n对比表格已保存到 GA_Results/对比结果表格.csv\n');
 
 %% 绘制简单的柱状图对比
